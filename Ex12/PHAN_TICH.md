@@ -25,27 +25,32 @@ Thứ tự các bước biến đổi trong `normalize(complexity)`:
 
 ## 3. Mã giả của estimate_steps; vì sao dùng halvings
 
+Hàm làm 3 việc theo thứ tự: **(1) kiểm tra đầu vào**, **(2) chọn công thức theo độ phức tạp**, **(3) chốt tối thiểu 1 bước**.
+
 ```text
-HÀM estimate_steps(complexity, n):
-    standard ← normalize(complexity)
-    NẾU standard là None HOẶC n <= 0:
-        TRẢ VỀ None
-    NẾU standard == "O(1)":
-        steps ← 1
-    NGƯỢC LẠI NẾU standard == "O(log n)":
-        steps ← halvings(n)
-    NGƯỢC LẠI NẾU standard == "O(n)":
-        steps ← n
-    NGƯỢC LẠI NẾU standard == "O(n log n)":
-        steps ← n * halvings(n)
-    NGƯỢC LẠI NẾU standard == "O(n^2)":
-        steps ← n * n
-    TRẢ VỀ max(1, steps)
+hàm estimate_steps(complexity, n):
+    # 1. Chuẩn hóa và chặn đầu vào không hợp lệ
+    standard = normalize(complexity)
+    nếu standard là None hoặc n <= 0:
+        trả về None
+
+    # 2. Tính số bước theo bảng công thức
+    nếu standard là "O(1)":       steps = 1
+    nếu standard là "O(log n)":   steps = halvings(n)
+    nếu standard là "O(n)":       steps = n
+    nếu standard là "O(n log n)": steps = n * halvings(n)
+    nếu standard là "O(n^2)":     steps = n * n
+
+    # 3. Đảm bảo ít nhất 1 bước (tránh ra 0 khi n = 1)
+    nếu steps < 1:
+        trả về 1
+    trả về steps
 ```
 
-**Vì sao phải dùng lại `halvings` thay vì tự tính log:**
-- `halvings` chỉ dùng phép chia lấy phần nguyên (`// 2`), đảm bảo kết quả là số nguyên chính xác, tránh sai số dấu phẩy động (`float`) của `math.log` khi `n` rất lớn.
-- Bám sát đúng định nghĩa số lần chia đôi `n` cho đến khi còn 1 trong Lesson 02 và không cần nhập thư viện `math`.
+**Vì sao dùng `halvings` thay vì tự tính `math.log`?**
+- **Đếm đúng số bước nguyên:** `halvings(n)` dùng phép chia nguyên `n // 2` đến khi còn 1 nên luôn ra số nguyên khớp với bảng Lesson 02 (ví dụ `n = 1.000.000` cho đúng `19` bước, còn `math.log2(1000000)` lại ra số thập phân `19.93...`).
+- **Không bị sai số khi `n` lớn:** Số nguyên (`int`) trong Python chính xác tuyệt đối với số rất lớn, còn số thực (`float`) từ `math.log` dễ bị lệch khi nhân với `n`.
+- **Tái sử dụng hàm có sẵn:** Đề bài đã cung cấp `halvings(n)` dùng chung cho cả `O(log n)` và `O(n log n)`, giúp code gọn và đồng nhất.
 
 ## 4. growth_ratio của O(n) và O(log n)
 
